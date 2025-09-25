@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👨‍💼 Employee Task Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #222;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    input, select {
+      padding: 8px;
+      margin-top: 5px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .results {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border-radius: 5px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>👨‍💼 Employee Task Tracker</h1>
+  <div class="container">
+    <label for="task">Task Name:</label>
+    <input type="text" id="task" placeholder="Enter task">
+
+    <label for="priority">Priority:</label>
+    <select id="priority">
+      <option value="1">1 - High</option>
+      <option value="2">2 - Medium</option>
+      <option value="3">3 - Low</option>
+    </select>
+
+    <button onclick="assignTaskFromForm()">Assign Task</button>
+    <button onclick="completeTaskFromForm()">Complete Task</button>
+    <button onclick="showTasks()">Show All Tasks</button>
+    <button onclick="mergeSampleTasks()">Merge with Sample Tasks</button>
+
+    <div class="results" id="output"></div>
+  </div>
+
+  <script>
+    // ----------------------------
+    // GLOBAL SCOPE
+    // ----------------------------
+    var tasks = []; // global task array
+
+    // ----------------------------
+    // FUNCTIONS
+    // ----------------------------
+
+    // Function Declaration (hoisting works)
+    function assignTask(name, priority) {
+      let id = tasks.length + 1;
+      tasks.push({ id, name, priority: parseInt(priority), completed: false });
+
+      // Nested Function (function scope demonstration)
+      function logAssignment() {
+        console.log(`Task Assigned: ${name}, Priority: ${priority}`);
+      }
+      logAssignment();
+    }
+
+    // Complete task (using findIndex)
+    function completeTask(taskId) {
+      let index = tasks.findIndex(t => t.id == taskId);
+      if (index !== -1) {
+        tasks[index].completed = true;
+      }
+    }
+
+    // Get pending tasks (using filter)
+    function getPendingTasks() {
+      return tasks.filter(t => !t.completed);
+    }
+
+    // ----------------------------
+    // ARRAY METHODS
+    // ----------------------------
+    function printTasks() {
+      let result = "";
+      tasks.forEach(t => {
+        result += `ID: ${t.id}, Task: ${t.name}, Priority: ${t.priority}, Completed: ${t.completed}\n`;
+      });
+      return result || "No tasks yet.";
+    }
+
+    function findTask(taskId) {
+      return tasks.find(t => t.id == taskId);
+    }
+
+    function sortTasksByPriority() {
+      tasks.sort((a, b) => a.priority - b.priority);
+    }
+
+    function mergeTasks(newTasks) {
+      tasks = tasks.concat(newTasks); // concat
+    }
+
+    // ----------------------------
+    // HOISTING DEMONSTRATION
+    // ----------------------------
+    logTasks(); // called before declaration → works
+    function logTasks() {
+      console.log("Task log function hoisted successfully.");
+    }
+
+    for (var i = 0; i < 1; i++) {
+      console.log(hoistedVar); // undefined due to hoisting
+      var hoistedVar = "Loop hoisting example";
+    }
+
+    // ----------------------------
+    // UI FUNCTIONS
+    // ----------------------------
+    function assignTaskFromForm() {
+      const taskName = document.getElementById("task").value;
+      const priority = document.getElementById("priority").value;
+
+      if (taskName) {
+        assignTask(taskName, priority);
+        document.getElementById("output").innerHTML =
+          `<p>✅ Task "${taskName}" assigned.</p>`;
+      } else {
+        alert("Enter a task name.");
+      }
+
+      document.getElementById("task").value = "";
+    }
+
+    function completeTaskFromForm() {
+      const taskId = prompt("Enter Task ID to complete:");
+      completeTask(taskId);
+      document.getElementById("output").innerHTML =
+        `<p>✔️ Task ID ${taskId} marked as complete.</p>`;
+    }
+
+    function showTasks() {
+      sortTasksByPriority();
+      let result = "<h3>📋 Current Tasks</h3>";
+      result += "<pre>" + printTasks() + "</pre>";
+
+      result += "<b>Pending Tasks:</b><br><pre>" +
+        JSON.stringify(getPendingTasks(), null, 2) + "</pre>";
+
+      result += "<b>Find Task (ID=1):</b><br><pre>" +
+        JSON.stringify(findTask(1), null, 2) + "</pre>";
+
+      document.getElementById("output").innerHTML = result;
+    }
+
+    function mergeSampleTasks() {
+      const sample = [
+        { id: tasks.length + 1, name: "Prepare Report", priority: 2, completed: false },
+        { id: tasks.length + 2, name: "Team Meeting", priority: 1, completed: false }
+      ];
+      mergeTasks(sample);
+      document.getElementById("output").innerHTML =
+        `<p>📌 Sample tasks merged into current list.</p>`;
+    }
+  </script>
+</body>
+</html>
